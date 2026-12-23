@@ -1,0 +1,11 @@
+:root { color-scheme: light dark; --line: #6a8a80; }
+body { margin: 0 auto; max-width: 40rem; padding: 16px; font: 16px/1.5 system-ui, sans-serif; background: light-dark(#eef4f1, #0c1f1b); color: light-dark(#10211d, #e8f2ee); }
+input, button { font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 6px; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid #e0a800; }
+.auth form, label { display: grid; gap: 6px; }
+.auth form { gap: 14px; margin-bottom: 16px; }
+.score { background: #123f35; color: #fff; padding: 16px; border-radius: 8px; }
+.score strong { display: block; font-size: 3rem; color: #ffd23f; }
+li { border-bottom: 1px solid var(--line); padding: 6px 0; list-style: none; overflow-wrap: anywhere; }
+ul { padding: 0; }
