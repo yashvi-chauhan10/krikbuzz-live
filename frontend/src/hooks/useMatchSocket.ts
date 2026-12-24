@@ -4,7 +4,7 @@ import { api } from "@/lib/api";
 
 export type Ball = { seq: number; innings: number; over: number; ball: number; runs: number; isWicket: boolean; commentary?: string;
   score?: { runs: number; wickets: number; overs: string; runRate: number }; next?: { innings: number; over: number } };
-export type Chat = { name: string; text: string };
+export type Chat = { id: number; name: string; text: string };
 
 export function useMatchSocket(matchId: string) {
   const [balls, setBalls] = useState<Ball[]>([]);
@@ -14,14 +14,18 @@ export function useMatchSocket(matchId: string) {
     const base = process.env.NEXT_PUBLIC_WS_BASE_URL ?? "ws://localhost:8000/ws";
     let last = 0, delay = 500, stopped = false, ws: WebSocket | undefined, timer: number;
     setBalls([]); setChat([]);
+    const merge = (more: Chat[]) => setChat((c) => [...new Map([...c, ...more].map((x) => [x.id, x])).values()].sort((a, b) => a.id - b.id).slice(-100));
     const connect = () => {
       ws = new WebSocket(`${base}?matchId=${encodeURIComponent(matchId)}&since=${last}`);
-      ws.onopen = () => { delay = 500; setStatus("Live"); };
+      ws.onopen = () => {
+        delay = 500; setStatus("Live");
+        api<{ messages: Chat[] }>(`/matches/${matchId}/chat`).then((d) => merge(d.messages)).catch(() => {});
+      };
       ws.onmessage = (e) => {
         const m = JSON.parse(e.data);
         if (m.type === "ball" && m.seq > last) { last = m.seq; setBalls((b) => [m, ...b].slice(0, 100)); }
         if (m.type === "commentary") setBalls((b) => b.map((x) => x.seq === m.seq ? { ...x, commentary: m.text } : x));
-        if (m.type === "chat_message") setChat((c) => [...c, m].slice(-100));
+        if (m.type === "chat_message") merge([m]);
       };
       ws.onclose = () => {
         if (stopped) return;

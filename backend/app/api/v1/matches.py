@@ -43,6 +43,10 @@ async def live(ws: WebSocket, match_id: str = Query(alias="matchId"), since: int
             if message["type"] != "ball":
                 await ws.send_json(message)
             elif message["seq"] > last:
+                if message["seq"] > last + 1:  # a shared-queue gap: fill it from the database
+                    for missed in await asyncio.to_thread(replay, match_id, last):
+                        if missed["seq"] < message["seq"]:
+                            await ws.send_json(missed)
                 await ws.send_json(message)
                 last = message["seq"]
         await ws.close(code=1013)

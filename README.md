@@ -30,8 +30,10 @@ Tests: `python -m pytest`. Load test with the server running: `python loadtest.p
 **100,000 fans:** the single process (connections, CPU, memory) and busy chat fan-out are likely to fail first. Next: several WebSocket servers linked by Redis, one separate simulator, database connection tuning, chat batching.
 
 ## Limits
-Run one server process: the hub, simulator and rate limits are in memory. No innings summary, Redis or bonus features. Chat history is not shown to new visitors.
+Run one server process: the hub, simulator and rate limits are in memory. Wicket alerts work only while the page is open (not server push). With Redis, set RUN_SIMULATOR=false on all but one instance; rate limits and the prediction lock remain per instance.
+On Groq's free tier, rate limits mean many balls show template commentary instead of AI commentary.
 
 ## Load test results
-Local: (paste output)
-Live: (paste output)
+Local, 50 clients: PASS. 11 balls, 0 missing, in order, max gap between clients 4 ms, reconnect replay without gaps.
+
+Live: not tested yet.

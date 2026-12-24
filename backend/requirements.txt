@@ -1,11 +1,1 @@
-fastapi
-uvicorn[standard]
-sqlalchemy
-alembic
-psycopg[binary]
-pydantic-settings
-email-validator
-pyjwt
-pwdlib[argon2]
-pytest
-httpx
+redis

@@ -1,6 +1,7 @@
 "use client";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
+import Extras from "@/components/Extras";
 import Pitch from "@/components/Pitch";
 import { useAuth } from "@/hooks/useAuth";
 import { Ball, useMatchSocket } from "@/hooks/useMatchSocket";
@@ -52,6 +53,15 @@ export default function Match() {
     const d = await post<{ answer: string }>("ask", { question });
     if (d) setTalk((t) => [...t, { q: question, a: d.answer }].slice(-5));
     setAsking("");
+  }
+  function voice() {
+    const w = window as any, Speech = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!Speech) return setNote("Voice isn't supported in this browser");
+    const mic = new Speech();
+    mic.lang = "en-IN";
+    mic.onresult = (e: any) => ask(e.results[0][0].transcript);
+    mic.onerror = () => setNote("Couldn't hear you. Check microphone permission");
+    mic.start();
   }
   if (!user) return <main className="glass loading" role="status">{error || "Loading the stadium…"}</main>;
 
@@ -113,6 +123,8 @@ export default function Match() {
         </div>
       </div>
 
+      <Extras matchId={matchId} latest={latest} />
+
       <div id="fans" className="three">
         <section className="glass panel">
           <h2>🏆 Top fans</h2>
@@ -138,7 +150,7 @@ export default function Match() {
             {asking && <p className="bubble loading">Checking the scorebook…</p>}
           </div>
           <div>{QUESTIONS.map((q) => <button key={q} className="chip" onClick={() => ask(q)}>{q}</button>)}</div>
-          <form onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget; ask(String(new FormData(f).get("q"))); f.reset(); }}><input name="q" aria-label="Your question" placeholder="Ask about this match" required maxLength={300} /><button>Ask</button></form>
+          <form onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget; ask(String(new FormData(f).get("q"))); f.reset(); }}><input name="q" aria-label="Your question" placeholder="Ask about this match" required maxLength={300} /><button type="button" aria-label="Ask by voice" onClick={voice}>🎤</button><button>Ask</button></form>
         </section>
       </div>
       <p className="pixel tag">FEEL EVERY BALL. LIVE EVERY MOMENT.</p>
