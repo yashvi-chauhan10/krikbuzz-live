@@ -3,6 +3,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Extras from "@/components/Extras";
 import Pitch from "@/components/Pitch";
+import Scorecard from "@/components/Scorecard";
 import { useAuth } from "@/hooks/useAuth";
 import { Ball, useMatchSocket } from "@/hooks/useMatchSocket";
 import { api } from "@/lib/api";
@@ -124,6 +125,7 @@ export default function Match() {
       </div>
 
       <Extras matchId={matchId} latest={latest} />
+      <Scorecard matchId={matchId} />
 
       <div id="fans" className="three">
         <section className="glass panel">

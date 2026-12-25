@@ -2,7 +2,7 @@ import asyncio
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.api.v1 import auth, matches, predictions, chat, ask, extras
+from app.api.v1 import auth, matches, predictions, chat, ask, extras, scorecard
 from app.core.config import settings
 from app.realtime.hub import hub, scale
 from app.simulator.engine import run
@@ -24,6 +24,7 @@ app.include_router(predictions.router)
 app.include_router(chat.router)
 app.include_router(ask.router)
 app.include_router(extras.router)
+app.include_router(scorecard.router)
 
 @app.get("/api/health")
 def health():
