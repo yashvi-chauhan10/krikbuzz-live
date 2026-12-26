@@ -8,6 +8,11 @@ from app.db.session import SessionLocal
 from app.simulator.engine import load_teams, replay, tick
 
 router = APIRouter()
+catching_up = asyncio.Semaphore(2)  # few replays at once, so the simulator always has a free thread
+
+async def missed(match_id: str, since: int):
+    async with catching_up:
+        return await asyncio.to_thread(replay, match_id, since)
 
 def check(match_id: str):
     if match_id != "demo":
@@ -36,17 +41,18 @@ async def live(ws: WebSocket, match_id: str = Query(alias="matchId"), since: int
     queue = hub.join(match_id)  # join first, then replay, so no ball is lost
     try:
         last = since
-        for message in await asyncio.to_thread(replay, match_id, since):
+        for message in await missed(match_id, since):
             await ws.send_json(message)
+            await asyncio.sleep(0)  # let live balls through during a long replay
             last = message["seq"]
         while (message := await queue.get()) is not None:
             if message["type"] != "ball":
                 await ws.send_json(message)
             elif message["seq"] > last:
                 if message["seq"] > last + 1:  # a shared-queue gap: fill it from the database
-                    for missed in await asyncio.to_thread(replay, match_id, last):
-                        if missed["seq"] < message["seq"]:
-                            await ws.send_json(missed)
+                    for old in await missed(match_id, last):
+                        if old["seq"] < message["seq"]:
+                            await ws.send_json(old)
                 await ws.send_json(message)
                 last = message["seq"]
         await ws.close(code=1013)

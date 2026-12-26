@@ -12,6 +12,8 @@ from app.services.scoring import Innings, messages
 
 lock = asyncio.Lock()
 jobs = set()  # keeps background tasks alive
+NEW_FAN_LOOPS = 2  # since=0: this demo match and the one before it
+MAX_LOOPS = 24  # reconnecting: about 4 hours, longer than a real T20
 
 def load_teams(db, match_id: str):
     """Return [(team name, players in batting order)] for the two sides of a match."""
@@ -23,10 +25,13 @@ def load_teams(db, match_id: str):
             for team_id in (match.team1_id, match.team2_id)]
 
 def replay(match_id: str, since: int = 0):
+    """Every ball after `since`, in order. The demo never ends, so how far back it goes is limited."""
     with SessionLocal() as db:
-        first = db.scalar(select(func.min(Ball.cycle)).where(Ball.match_id == match_id, Ball.seq > since))
+        first = db.scalar(select(Ball.cycle).where(Ball.match_id == match_id, Ball.seq > since).order_by(Ball.seq).limit(1))
         if first is None:
             return []
+        newest = db.scalar(select(func.max(Ball.cycle)).where(Ball.match_id == match_id))
+        first = max(first, newest + 1 - (MAX_LOOPS if since > 0 else NEW_FAN_LOOPS))
         rows = db.scalars(select(Ball).where(Ball.match_id == match_id, Ball.cycle >= first).order_by(Ball.seq)).all()
         return [m for m in messages(rows) if m["seq"] > since]
 
