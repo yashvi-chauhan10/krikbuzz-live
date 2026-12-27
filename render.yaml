@@ -1,0 +1,35 @@
+# Render Blueprint: the API, WebSocket server, simulator and database.
+# The website in frontend/ is deployed on Vercel. Steps are in README.md.
+services:
+  - type: web
+    name: krikbuzz-api
+    runtime: python
+    region: singapore # closest to India; can't be changed later
+    plan: free # sleeps when idle; use 0.5c-512mb (paid) to keep the demo always live
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: sh start.sh
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: DATABASE_URL
+        fromDatabase:
+          name: krikbuzz-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FRONTEND_ORIGIN # the Vercel address, e.g. https://krikbuzz-live.vercel.app
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD # 8 or more characters
+        sync: false
+      - key: AI_KEY # Groq API key
+        sync: false
+
+databases:
+  - name: krikbuzz-db
+    region: singapore # must match the API
+    plan: free # deleted after 30 days unless upgraded
+    ipAllowList: [] # only the API can connect
