@@ -12,8 +12,8 @@ INTENTS = ["score", "target", "top_scorer", "top_wickets", "player_runs", "playe
 PATTERNS = {  # used when the AI is unavailable
     "score": r"(what is |what's )?the score",
     "target": r"(what is |what's )?the target",
-    "top_scorer": r"(who is |who's )?(the )?top (run )?scorer",
-    "top_wickets": r"(who is |who's )?(the )?top wicket[ -]?taker",
+    "top_scorer": r"(who is |who's )?(the )?top (run )?scorer|who (has )?(scored|made) (the )?most runs",
+    "top_wickets": r"(who is |who's )?(the )?top wicket[ -]?taker|who (has )?(taken|took) (the )?most wickets",
     "player_runs": r"how many runs (has|did) \w+( scored?)?",
     "player_wickets": r"how many wickets (has|did) \w+( taken?)?",
     "fours": r"how many fours( have been hit)?",
@@ -62,4 +62,5 @@ async def pick_intent(question: str) -> str:
     if reply is not None:
         return reply.lower() if reply.lower() in INTENTS else "unsupported"
     text = question.lower().strip().rstrip("?.!")
+    text = re.sub(r"\s+(so far|right now|now)$", "", text)
     return next((name for name, p in PATTERNS.items() if re.fullmatch(p, text)), "unsupported")
