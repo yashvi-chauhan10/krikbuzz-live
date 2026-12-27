@@ -35,7 +35,7 @@ For judging, change the API plan to `0.5c-512mb` ($7 a month): it never sleeps, 
 - Predictions: next unstarted over only. 10 points for the right bucket, 3 for a neighbouring one.
 - The demo loops; predictions and stats belong to the current loop.
 - Ball history: `since=0` (a new fan) returns the current and previous demo match. Any other `since` returns every ball after it, up to 24 demo matches back (about 4 hours). Older balls stay in the database.
-- Chat: 5 messages per 10 seconds. A word list always applies; AI moderation is added when available.
+- Chat: 5 messages per 10 seconds. A word list always applies; AI moderation is added when available. Admins can delete messages from the match page.
 
 ## Walkthrough
 **Missed balls:** balls are committed before broadcast. A reconnecting client sends its last `seq`. The server joins it to the live queue first, then replays from the database, then sends the queue, skipping duplicates.
@@ -46,7 +46,7 @@ For judging, change the API plan to `0.5c-512mb` ($7 a month): it never sleeps, 
 
 ## Limits
 Run one server process: the hub, simulator and rate limits are in memory. Wicket alerts work only while the page is open (not server push). With Redis, set RUN_SIMULATOR=false on all but one instance; rate limits and the prediction lock remain per instance.
-On Groq's free tier, rate limits mean many balls show template commentary instead of AI commentary.
+To stay within Groq's free tier, the AI writes up to 12 commentary lines for each outcome (four, wicket, wide...), refreshed over time, and each ball reuses one with its own player names. Until an outcome has its first AI line, its balls show plain template commentary.
 
 ## Load test results
 Local, 50 clients: PASS. 11 balls, 0 missing, in order, max gap between clients 4 ms, reconnect replay without gaps.

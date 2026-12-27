@@ -2,7 +2,7 @@ import asyncio
 import time
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user, require_admin
 from app.api.v1.matches import check
 from app.db.session import SessionLocal
 from app.models.chat import ChatMessage
@@ -38,3 +38,19 @@ async def send(match_id: str, body: Message, user: User = Depends(get_current_us
     message = {"type": "chat_message", "id": await asyncio.to_thread(save, match_id, user.id, text), "name": user.name, "text": text}
     hub.publish(match_id, message)
     return message
+
+def remove(match_id: str, message_id: int) -> bool:
+    with SessionLocal() as db:
+        row = db.get(ChatMessage, message_id)
+        if not row or row.match_id != match_id:
+            return False
+        db.delete(row)
+        db.commit()
+        return True
+
+@router.delete("/chat/{message_id}", dependencies=[Depends(require_admin)])
+async def delete(match_id: str, message_id: int):
+    if not await asyncio.to_thread(remove, match_id, message_id):
+        raise HTTPException(404, "Message not found")
+    hub.publish(match_id, {"type": "chat_deleted", "id": message_id})  # disappears for everyone
+    return {"id": message_id}

@@ -19,13 +19,18 @@ export function useMatchSocket(matchId: string) {
       ws = new WebSocket(`${base}?matchId=${encodeURIComponent(matchId)}&since=${last}`);
       ws.onopen = () => {
         delay = 500; setStatus("Live");
-        api<{ messages: Chat[] }>(`/matches/${matchId}/chat`).then((d) => merge(d.messages)).catch(() => {});
+        api<{ messages: Chat[] }>(`/matches/${matchId}/chat`).then(({ messages }) => {
+          // The server's list is the truth, so messages deleted while we were offline disappear.
+          const newest = messages.at(-1)?.id ?? Infinity;
+          setChat((c) => [...messages, ...c.filter((x) => x.id > newest)]);
+        }).catch(() => {});
       };
       ws.onmessage = (e) => {
         const m = JSON.parse(e.data);
         if (m.type === "ball" && m.seq > last) { last = m.seq; setBalls((b) => [m, ...b].slice(0, 100)); }
         if (m.type === "commentary") setBalls((b) => b.map((x) => x.seq === m.seq ? { ...x, commentary: m.text } : x));
         if (m.type === "chat_message") merge([m]);
+        if (m.type === "chat_deleted") setChat((c) => c.filter((x) => x.id !== m.id));
       };
       ws.onclose = () => {
         if (stopped) return;

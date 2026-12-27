@@ -87,10 +87,9 @@ async def tick():
     async with lock:  # one ball at a time, published in order
         message = await asyncio.to_thread(bowl)
         hub.publish("demo", message)
-        if hub.rooms.get("demo") or hub.outbox:  # don't spend AI quota when nobody is watching
-            job = asyncio.create_task(commentate(message))  # not awaited: the feed never waits
-            jobs.add(job)
-            job.add_done_callback(jobs.discard)
+        job = asyncio.create_task(commentate(message, bool(hub.rooms.get("demo") or hub.outbox)))  # not awaited: the feed never waits
+        jobs.add(job)
+        job.add_done_callback(jobs.discard)
         return message
 
 async def run():

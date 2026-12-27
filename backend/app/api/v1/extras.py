@@ -57,7 +57,7 @@ async def summary(match_id: str):
     title = f"Innings {last.innings}: {final['score']['runs']}/{final['score']['wickets']} in {final['score']['overs']} overs"
     key = (last.cycle, last.innings)
     if key not in headlines:
-        text = await complete("Write one short cricket headline from these facts only. Add no new numbers.", json.dumps([title, *highlights]))
+        text = await complete("Write one short cricket headline from these facts only. Add no new numbers.", json.dumps([title, *highlights]), background=True)
         numbers = lambda s: set(re.findall(r"\d+(?:\.\d+)?", s))
         if text and len(text) < 160 and numbers(text) <= numbers(title + " ".join(highlights)):
             headlines[key] = text
