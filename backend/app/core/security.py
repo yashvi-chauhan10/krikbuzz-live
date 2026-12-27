@@ -1,11 +1,23 @@
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import jwt
 from pwdlib import PasswordHash
+from pwdlib.hashers.argon2 import Argon2Hasher
 from app.core.config import settings
 
-hasher = PasswordHash.recommended()  # Argon2
+# OWASP's minimum Argon2id settings: safe, and light enough for a small server.
+hasher = PasswordHash((Argon2Hasher(time_cost=2, memory_cost=19456, parallelism=1),))
 DUMMY_HASH = hasher.hash("not-a-real-password")
+# Two threads do all hashing. Each thread that hashes keeps about 19 MB, so using every
+# request thread would run a 512 MB server out of memory during a rush of logins.
+hashing = ThreadPoolExecutor(2)
+
+def hash_password(password: str) -> str:
+    return hashing.submit(hasher.hash, password).result()
+
+def verify_password(password: str, password_hash: str) -> bool:
+    return hashing.submit(hasher.verify, password, password_hash).result()
 
 def create_token(user_id: uuid.UUID) -> str:
     now = datetime.now(timezone.utc)
