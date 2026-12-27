@@ -17,4 +17,9 @@ class Settings(BaseSettings):
         # Hosts give postgres:// or postgresql://, but this project uses the psycopg driver.
         return re.sub(r"^postgres(ql)?://", "postgresql+psycopg://", url)
 
+    @field_validator("frontend_origin")
+    @classmethod
+    def no_trailing_slash(cls, origin: str) -> str:
+        return origin.rstrip("/")  # browsers never send one, so it would block every request
+
 settings = Settings()

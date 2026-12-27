@@ -17,6 +17,20 @@ Frontend: `cd frontend && npm install && cp .env.example .env.local && npm run d
 
 Tests: `python -m pytest`. Load test with the server running: `python loadtest.py http://127.0.0.1:8000`
 
+## Deploy
+The API and database run on Render (`render.yaml`) and the website runs on Vercel.
+
+1. **Render:** New > Blueprint, choose this repo and fill in the values it asks for. For `FRONTEND_ORIGIN`, enter a placeholder such as `https://example.com`. Copy the API address when it is live.
+2. **Vercel:** Add New > Project, choose this repo and set Root Directory to `frontend`. Add two variables, then deploy:
+   - `NEXT_PUBLIC_API_BASE_URL` = `https://<api address>/api`
+   - `NEXT_PUBLIC_WS_BASE_URL` = `wss://<api address>/ws`
+3. **Render:** set `FRONTEND_ORIGIN` to the Vercel address and save, so the API accepts the website.
+4. **Check:** run `python loadtest.py https://<api address>` from `backend`.
+
+`start.sh` runs the migrations, seeds the demo match and creates the admin on every start. All three are safe to repeat.
+Free plans: the API sleeps after 15 minutes without traffic and takes about a minute to wake, and the database expires after 30 days.
+For judging, change the API plan to `0.5c-512mb` ($7 a month): it never sleeps, and a rush of logins doesn't slow the live feed.
+
 ## Rules chosen
 - Predictions: next unstarted over only. 10 points for the right bucket, 3 for a neighbouring one.
 - The demo loops; predictions and stats belong to the current loop.
