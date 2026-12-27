@@ -8,10 +8,10 @@ export class ApiError extends Error {
 export const getToken = () => sessionStorage.getItem("token");
 export const setToken = (t: string | null) => t ? sessionStorage.setItem("token", t) : sessionStorage.removeItem("token");
 
-export async function api<T>(path: string, body?: unknown): Promise<T> {
+export async function api<T>(path: string, body?: unknown, method = body === undefined ? "GET" : "POST"): Promise<T> {
   const token = getToken();
   const res = await fetch(BASE + path, {
-    method: body === undefined ? "GET" : "POST",
+    method,
     headers: { "Content-Type": "application/json", ...(token && { Authorization: `Bearer ${token}` }) },
     body: body === undefined ? undefined : JSON.stringify(body),
   }).catch(() => { throw new ApiError(0, "Can't reach the server. Is the backend running?"); });

@@ -38,7 +38,7 @@ li{padding:8px;border-bottom:1px solid #19354a18;overflow-wrap:anywhere}ol li{di
 .dotball{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;margin-right:3px;border-radius:50%;background:#e3eef4;font-weight:700}
 .run{--c:#c9efd1}.dotball.run{background:var(--c)}.dotball.four{background:var(--grass)}.dotball.six{background:var(--sun)}.dotball.out{background:var(--red)}
 .bubble{background:#e4f6ff;border-radius:16px 16px 16px 4px;padding:8px 12px;margin:6px 0;animation:pop .3s}.you{background:#fff0bd;margin-left:20%}
-.panel form{display:flex;gap:6px}.panel input{flex:1;min-width:0}.chip{font-size:.8rem;padding:5px 9px;margin:2px}
+.panel form{display:flex;gap:6px}.panel input{flex:1;min-width:0}.chip{font-size:.8rem;padding:5px 9px;margin:2px}.delete{float:right;border-color:var(--red)}
 .picks{display:grid;gap:8px}
 .loading::before{content:"";display:inline-block;width:12px;height:12px;margin-right:10px;background:#d33;border:2px solid #fff;animation:bounce .5s infinite alternate}
 .banner{background:var(--sun);padding:10px;border-radius:12px;font-weight:700}.tag{text-align:center}

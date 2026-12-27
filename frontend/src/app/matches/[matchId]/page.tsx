@@ -48,6 +48,10 @@ export default function Match() {
     const form = e.currentTarget;
     if (await post("chat", { text: new FormData(form).get("text") })) form.reset();
   }
+  function remove(m: { id: number; name: string; text: string }) {
+    if (!confirm(`Delete this message for everyone?\n\n${m.name}: ${m.text}`)) return;
+    api(`/matches/${matchId}/chat/${m.id}`, undefined, "DELETE").catch((e: Error) => alert(e.message));
+  }
   async function ask(question: string) {
     if (!question.trim() || asking) return;
     setAsking(question);
@@ -139,7 +143,7 @@ export default function Match() {
           <h2>💬 The fan zone</h2>
           <ul className="scroll" ref={chatBox} aria-live="polite">
             {chat.length === 0 && <li>The stands are quiet. Say something!</li>}
-            {chat.map((m, i) => <li key={i} className="bubble"><b>{m.name}</b><br />{m.text}</li>)}
+            {chat.map((m) => <li key={m.id} className="bubble">{user.role === "admin" && <button className="chip delete" aria-label={`Delete message from ${m.name}: ${m.text}`} onClick={() => remove(m)}>Delete</button>}<b>{m.name}</b><br />{m.text}</li>)}
           </ul>
           <div>{["🔥", "👏", "🏏", "😱"].map((x) => <button key={x} type="button" aria-label={`Send ${x}`} onClick={() => post("chat", { text: x })}>{x}</button>)}</div>
           <form onSubmit={say}><input name="text" aria-label="Chat message" placeholder="Cheer (300 max)" required maxLength={300} /><button>Send</button></form>
